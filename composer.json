@@ -1,46 +1,53 @@
 {
     "name": "spomky-labs/cbor-bundle",
     "description": "CBOR Encoder/Decoder Bundle for Symfony.",
-    "type": "symfony-bundle",
     "license": "MIT",
-    "keywords": ["CBOR", "Concise Binary Object Representation", "RFC7049", "Bundle", "Symfony"],
-    "homepage": "https://github.com/spomky-labs",
+    "type": "symfony-bundle",
+    "keywords": [
+        "CBOR",
+        "Concise Binary Object Representation",
+        "RFC7049",
+        "Bundle",
+        "Symfony"
+    ],
     "authors": [
         {
             "name": "Florent Morselli",
             "homepage": "https://github.com/Spomky"
-        },{
+        },
+        {
             "name": "All contributors",
-            "homepage": "https://github.com/spomky-labs/cbor-bundle/contributors"
+            "homepage": "https://github.com/Spomky-Labs/cbor-bundle/contributors"
         }
     ],
+    "homepage": "https://github.com/spomky-labs",
+    "require": {
+        "php": ">=8.3",
+        "spomky-labs/cbor-php": "^3.4.0",
+        "symfony/config": "^6.4 || ^7.0 || ^8.0",
+        "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+        "symfony/service-contracts": "^3.0"
+    },
+    "require-dev": {
+        "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
+        "symfony/serializer": "^6.4 || ^7.0 || ^8.0"
+    },
     "autoload": {
         "psr-4": {
-            "SpomkyLabs\\CborBundle\\":  "src/"
+            "SpomkyLabs\\CborBundle\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "SpomkyLabs\\CborBundle\\Tests\\":  "tests/"
+            "SpomkyLabs\\CborBundle\\Tests\\": "tests/"
         }
-    },
-    "require": {
-        "php": ">=8.3",
-        "spomky-labs/cbor-php": "^3.4.0",
-        "symfony/config": "^6.4|^7.0|^8.0",
-        "symfony/dependency-injection": "^6.4|^7.0|^8.0",
-        "symfony/http-kernel": "^6.4|^7.0|^8.0",
-        "symfony/service-contracts": "^3.0"
-    },
-    "require-dev": {
-        "symfony/serializer": "^6.4|^7.0|^8.0",
-        "symfony/framework-bundle": "^6.4|^7.0|^8.0"
     },
     "config": {
-        "sort-packages": true,
         "allow-plugins": {
-            "phpstan/extension-installer": true,
-            "infection/extension-installer": true
-        }
+            "infection/extension-installer": true,
+            "phpstan/extension-installer": true
+        },
+        "sort-packages": true
     }
 }

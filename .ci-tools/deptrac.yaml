@@ -2,9 +2,19 @@ parameters:
   paths:
     - '../src'
   layers:
-    - name: 'Vendors'
+    - name: 'Bundle'
       collectors:
-        - { type: 'classLike', value: '^Brick\\' }
+        - type: 'classLike'
+          value: '^SpomkyLabs\\CborBundle\\'
+    - name: 'CBOR'
+      collectors:
+        - type: 'classLike'
+          value: '^CBOR\\'
+    - name: 'Symfony'
+      collectors:
+        - type: 'classLike'
+          value: '^Symfony\\'
   ruleset:
     Bundle:
-      - Vendors
+      - CBOR
+      - Symfony
