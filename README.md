@@ -28,7 +28,7 @@ composer require spomky-labs/cbor-bundle
 **Requirements:**
 - PHP 8.3 or higher
 - Symfony 6.4, 7.x or 8.x
-- spomky-labs/cbor-php 3.4 or higher
+- spomky-labs/cbor-php 3.5 or higher
 
 This project follows [semantic versioning](http://semver.org/) strictly.
 

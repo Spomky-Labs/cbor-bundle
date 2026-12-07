@@ -23,7 +23,7 @@
     "homepage": "https://github.com/spomky-labs",
     "require": {
         "php": ">=8.3",
-        "spomky-labs/cbor-php": "^3.4.0",
+        "spomky-labs/cbor-php": "^3.5.0",
         "symfony/config": "^6.4 || ^7.0 || ^8.0",
         "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
         "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
