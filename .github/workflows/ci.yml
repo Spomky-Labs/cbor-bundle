@@ -8,6 +8,12 @@ on:
   pull_request: ~
   workflow_dispatch: ~
 
+# Every job below only ever reads the repository. Third-party actions and the
+# `phpqa` container therefore never receive a token able to write to contents,
+# packages, issues or pull requests.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
@@ -17,7 +23,7 @@ jobs:
     name: "0️⃣ Pre-checks"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: "Check file permissions"
         run: |
@@ -44,14 +50,15 @@ jobs:
     outputs:
       cache-key: ${{ steps.cache-key-generator.outputs.key }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
+      # `composer.lock` is gitignored (this is a library), so hashing it would
+      # always yield the empty hash and freeze the cache key forever. The
+      # manifest is the only committed input to dependency resolution.
       - id: cache-key-generator
-        # composer.lock is not committed: hashing it alone yields an empty, always-shared
-        # cache key that hands the other jobs whatever vendor/ was cached last.
-        run: echo "key=composer-${{ runner.os }}-${{ hashFiles('composer.json', 'composer.lock') }}" >> $GITHUB_OUTPUT
+        run: echo "key=composer-${{ runner.os }}-${{ hashFiles('composer.json') }}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             vendor
@@ -60,7 +67,7 @@ jobs:
           restore-keys: |
             composer-${{ runner.os }}-
 
-      - uses: ramsey/composer-install@v4
+      - uses: ramsey/composer-install@4.0.0
         with:
           dependency-versions: highest
           composer-options: --optimize-autoloader
@@ -72,8 +79,8 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             vendor
@@ -88,8 +95,8 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             vendor
@@ -104,8 +111,8 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             vendor
@@ -120,8 +127,8 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             vendor
@@ -130,7 +137,7 @@ jobs:
       - run: |
           composer dump-autoload --optimize --strict-psr
           composer validate --strict
-          composer normalize --dry-run --diff || true
+          composer normalize --dry-run --diff
 
   lint:
     name: "5️⃣ Syntax Check"
@@ -139,7 +146,7 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - run: composer exec -- parallel-lint src tests
 
   check_licenses:
@@ -149,7 +156,18 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ needs.prepare_dependencies.outputs.cache-key }}
+      # `composer licenses` reads the lock file, which is gitignored and not
+      # part of the cache. Without this install the command reports zero
+      # packages and the job passes without checking anything.
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
       - run: castor check-licenses
 
   deptrac:
@@ -159,8 +177,8 @@ jobs:
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             vendor
@@ -180,7 +198,6 @@ jobs:
       - check_licenses
       - deptrac
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: false
       matrix:
@@ -190,14 +207,13 @@ jobs:
           - php-version: '8.3'
           - php-version: '8.4'
           - php-version: '8.5'
-            experimental: true
     container:
       image: ghcr.io/spomky-labs/phpqa:${{ matrix.php-version }}
     env:
       XDEBUG_MODE: 'off'
       PHP_VERSION: ${{ matrix.php-version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Install dependencies
         run: |
           if [ "${{ matrix.lowest-deps || 'false' }}" = "true" ]; then
@@ -216,12 +232,13 @@ jobs:
     needs: [tests]
     if: ${{ endsWith(github.ref_name, '.x') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     container:
       image: ghcr.io/spomky-labs/phpqa:8.4
     env:
       XDEBUG_MODE: coverage
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Install dependencies
         run: composer install --no-interaction --no-progress
       - name: Run PHPUnit
@@ -234,7 +251,7 @@ jobs:
     needs: [prepare_dependencies]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Check exported files
         run: |
           EXPECTED="CODE_OF_CONDUCT.md,LICENSE,README.md,RELEASES.md,SECURITY.md,UPGRADE-4.0.md,composer.json"
