@@ -5,8 +5,6 @@
 [![Total Downloads](https://poser.pugx.org/spomky-labs/cbor-bundle/downloads.svg)](https://packagist.org/packages/spomky-labs/cbor-bundle)
 [![License](https://poser.pugx.org/spomky-labs/cbor-bundle/license.svg)](https://packagist.org/packages/spomky-labs/cbor-bundle)
 
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/spomky-labs/cbor-bundle/badge)](https://securityscorecards.dev/viewer/?uri=github.com/spomky-labs/cbor-bundle)
-
 A Symfony bundle that provides CBOR (Concise Binary Object Representation) encoding and decoding support for the Symfony Serializer component.
 
 CBOR is a data format whose design goals include the possibility of extremely small code size, fairly small message size, and extensibility without the need for version negotiation. It is defined in [RFC 8949](https://www.rfc-editor.org/rfc/rfc8949.html).
