@@ -1,8 +1,3 @@
-/vendor/
-/composer.lock
-/.phpunit.result.cache
-/.castor.stub.php
-/.phpunit.cache
 .phpunit.result.cache
 report.md
 *.cache
@@ -10,8 +5,12 @@ report.md
 node_modules
 yarn.lock
 yarn-error.log
+/composer.lock
 /vendor
+infection.txt
+/.castor.stub.php
+
 /.phpunit.cache/
 /tmp*
 /.ci-tools/coverage
-infection.txt
+/var/

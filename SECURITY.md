@@ -5,8 +5,8 @@ Spomky-Labs has adopted this security disclosure and response policy to ensure w
 
 ## Supported Versions
 
-The maintained branches and what each one receives are listed in a single place, [RELEASES.md](RELEASES.md#minor-release-support-matrix),
-so that this file cannot drift away from it.
+The maintained versions, and until when each one receives bug and security fixes, are listed on the
+[roadmap](https://docs.spomky-labs.com/roadmap/#calendar).
 
 ## Reporting a Vulnerability - Private Disclosure Process
 
@@ -18,19 +18,19 @@ If you know of a publicly disclosed security vulnerability for the CBOR Bundle, 
 
 **IMPORTANT: Do not file public issues on GitHub for security vulnerabilities**
 
-To report a vulnerability or a security-related issue, please email the private address security@spomky-labs.com with the details of the vulnerability.
-The email will be fielded by the CBOR Bundle Security Team, which is made up of the CBOR Bundle maintainers who have committer and release permissions.
-Do not report non-security-impacting bugs through this channel. Use [GitHub issues](https://github.com/web-auth/webauthn-framework/issues/new/choose) instead.
+To report a vulnerability or a security-related issue, please use the [private vulnerability reporting form](https://github.com/Spomky-Labs/cbor-bundle/security/advisories/new), or email the private address security@spomky-labs.com with the details of the vulnerability.
+The report will be fielded by the CBOR Bundle Security Team, which is made up of the CBOR Bundle maintainers who have committer and release permissions.
+Do not report non-security-impacting bugs through this channel. Use [GitHub issues](https://github.com/Spomky-Labs/cbor-bundle/issues/new/choose) instead.
 
 Emails can be encrypted if you wish to share the vulnerability details securely.
-The CBOR Bundle Security Team's PGP is key is available on the [PGP keyservers](https://keys.openpgp.org/search?q=security%40spomky-labs.com).
+The CBOR Bundle Security Team's PGP key is available on the [PGP keyservers](https://keys.openpgp.org/search?q=security%40spomky-labs.com).
 
 ### Proposed Email Content
 
 Provide a descriptive subject line and in the body of the email include the following information:
 
 -   Basic identity information, such as your name and your affiliation or company.
--   Detailed steps to reproduce the vulnerability (POC scripts, screenshots, and compressed packet captures are all helpful to us).
+-   Detailed steps to reproduce the vulnerability (POC scripts, screenshots, and CBOR test vectors are all helpful to us).
 -   Description of the effects of the vulnerability on CBOR Bundle and the related hardware and software configurations, so that the CBOR Bundle Security Team can reproduce it.
 -   How the vulnerability affects CBOR Bundle usage and an estimation of the attack surface, if there is one.
 -   List other projects or dependencies that were used in conjunction with CBOR Bundle to produce the vulnerability.
@@ -39,7 +39,7 @@ Provide a descriptive subject line and in the body of the email include the foll
 
 -   When you think CBOR Bundle has a potential security vulnerability.
 -   When you suspect a potential vulnerability, but you are unsure that it impacts CBOR Bundle.
--   When you know of or suspect a potential vulnerability on another project that is used by CBOR Bundle. For example CBOR Bundle has a dependency on Docker, PGSql, Redis, Notary, Trivy, etc.
+-   When you know of or suspect a potential vulnerability on another project that is used by CBOR Bundle. For example the CBOR Bundle has a dependency on `spomky-labs/cbor-php` and on Symfony components.
 
 ## Patch, Release, and Disclosure
 
@@ -55,9 +55,9 @@ The CBOR Bundle Security Team will respond to vulnerability reports as follows:
 
 ### Public Disclosure Process
 
-The Security Team publishes a public [advisory](https://github.com/web-auth/webauthn-framework/security/advisories) to the CBOR Bundle community via GitHub. In most cases, additional communication via Twitter, blog and other channels will assist in educating CBOR Bundle users and rolling out the patched release to affected users.
+The Security Team publishes a public [advisory](https://github.com/Spomky-Labs/cbor-bundle/security/advisories) to the CBOR Bundle community via GitHub. In most cases, additional communication via blog and other channels will assist in educating CBOR Bundle users and rolling out the patched release to affected users.
 
-The Security Team will also publish any mitigating steps users can take until the fix can be applied to their CBOR Bundle instances. CBOR Bundle distributors will handle creating and publishing their own security advisories.
+The Security Team will also publish any mitigating steps users can take until the fix can be applied to their CBOR Bundle installations. CBOR Bundle distributors will handle creating and publishing their own security advisories.
 
 ## Mailing lists
 
