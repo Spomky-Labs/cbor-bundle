@@ -4,10 +4,22 @@ declare(strict_types=1);
 
 namespace SpomkyLabs\CborBundle;
 
+use function array_key_exists;
 use BackedEnum;
 use CBOR\CBORObject;
 use CBOR\Encoder;
+use CBOR\IndefiniteLengthListObject;
+use CBOR\IndefiniteLengthMapObject;
+use CBOR\ListObject;
+use CBOR\MapItem;
+use CBOR\MapObject;
+use CBOR\NegativeIntegerObject;
 use CBOR\Normalizable;
+use CBOR\Tag\NegativeBigIntegerTag;
+use CBOR\Tag\UnsignedBigIntegerTag;
+use CBOR\UnsignedIntegerObject;
+use const FILTER_VALIDATE_INT;
+use function filter_var;
 use InvalidArgumentException;
 use function is_array;
 use function is_string;
@@ -54,9 +66,11 @@ final readonly class CBOREncoder implements DecoderInterface, EncoderInterface
     {
         try {
             $result = $this->decoder->decode($data);
-            $normalized = $result instanceof Normalizable ? $result->normalize() : $result;
+            if (! $result instanceof Normalizable) {
+                return $result;
+            }
 
-            return $this->convertNumericStrings($normalized);
+            return self::withIntegers($result, $result->normalize());
         } catch (Throwable $e) {
             throw new InvalidArgumentException(sprintf('Unable to decode CBOR data: %s', $e->getMessage()), 0, $e);
         }
@@ -150,33 +164,28 @@ final readonly class CBOREncoder implements DecoderInterface, EncoderInterface
     }
 
     /**
-     * Recursively converts numeric strings to integers.
-     *
-     * This method converts them back to native PHP integers for compatibility,
-     * but keeps strings for values outside PHP's integer range.
-     *
-     * @param mixed $value The value to process
-     *
-     * @return mixed The processed value with numeric strings converted to integers
+     * cbor-php normalizes an integer to a numeric string. This gives back as a PHP integer each integer of major type
+     * 0 or 1 and each bignum of tag 2 or 3 (RFC 8949, section 3.4.3) that fits in one, read from the decoded objects:
+     * a text string made of digits stays a string. The lists and the maps are walked along the value cbor-php
+     * normalized, with the same offsets.
      */
-    private function convertNumericStrings(mixed $value): mixed
+    private static function withIntegers(CBORObject $object, mixed $normalized): mixed
     {
-        if (is_string($value) && is_numeric($value)) {
-            if (preg_match('/^-?\d+$/', $value) === 1) {
-                $intValue = (int) $value;
-                if ((string) $intValue === $value) {
-                    return $intValue;
-                }
-                return $value;
+        if ($object instanceof UnsignedIntegerObject || $object instanceof NegativeIntegerObject || $object instanceof UnsignedBigIntegerTag || $object instanceof NegativeBigIntegerTag) {
+            $integer = is_string($normalized) ? filter_var($normalized, FILTER_VALIDATE_INT) : false;
+
+            return $integer === false ? $normalized : $integer;
+        }
+        if (! is_array($normalized) || ! ($object instanceof ListObject || $object instanceof IndefiniteLengthListObject || $object instanceof MapObject || $object instanceof IndefiniteLengthMapObject)) {
+            return $normalized;
+        }
+        foreach ($object as $offset => $child) {
+            $item = $child instanceof MapItem ? $child->getValue() : $child;
+            if (array_key_exists($offset, $normalized)) {
+                $normalized[$offset] = self::withIntegers($item, $normalized[$offset]);
             }
         }
 
-        if (is_array($value)) {
-            foreach ($value as $key => $item) {
-                $value[$key] = $this->convertNumericStrings($item);
-            }
-        }
-
-        return $value;
+        return $normalized;
     }
 }

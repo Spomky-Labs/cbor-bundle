@@ -15,6 +15,7 @@ use SpomkyLabs\CborBundle\TagManagerFactory;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use Symfony\Component\Serializer\Encoder\EncoderInterface;
 
 return static function (ContainerConfigurator $container): void {
     $container = $container->services()
@@ -45,9 +46,12 @@ return static function (ContainerConfigurator $container): void {
     ;
     $container->set(Encoder::class)->public();
     $container->set(CBORDecoder::class)->public();
-    $container->set(CBOREncoder::class);
-
-    // Service aliases for easier access
     $container->alias('cbor.decoder', CBORDecoder::class)->public();
+
+    // symfony/serializer is optional: the Serializer encoder exists only where the application installs it.
+    if (! interface_exists(EncoderInterface::class)) {
+        return;
+    }
+    $container->set(CBOREncoder::class);
     $container->alias('cbor.encoder', CBOREncoder::class)->public();
 };
