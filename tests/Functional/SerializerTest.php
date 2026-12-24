@@ -106,6 +106,53 @@ final class SerializerTest extends KernelTestCase
         yield ['581948656c6c6f48656c6c6f48656c6c6f48656c6c6f48656c6c6f', 'HelloHelloHelloHelloHello'];
     }
 
+    /**
+     * A CBOR text string stays a string, whatever its characters: only the integers of major types 0 and 1 and the
+     * bignums of tags 2 and 3 that fit in a PHP integer come back as integers (RFC 8949, sections 3.1 and 3.4.3).
+     *
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function textStringsAndIntegers(): iterable
+    {
+        yield 'text "0"' => ['6130', '0'];
+        yield 'text "42"' => ['623432', '42'];
+        yield 'text "-5"' => ['622d35', '-5'];
+        yield 'map of a text "0" and an integer 42' => [
+            'a264726f6c656130626964182a', [
+                'role' => '0',
+                'id' => 42,
+            ]];
+        yield 'list of a text "7" and an integer 7' => ['82613707', ['7', 7]];
+        yield 'list in a map' => [
+            'a1616c8261310a', [
+                'l' => ['1', 10],
+            ]];
+        yield 'unsigned bignum that fits' => ['c24101', 1];
+        yield 'negative bignum that fits' => ['c34100', -1];
+        yield 'unsigned integer beyond PHP_INT_MAX' => ['1bffffffffffffffff', '18446744073709551615'];
+    }
+
+    #[Test]
+    #[DataProvider('textStringsAndIntegers')]
+    public static function aTextStringIsNeverReadAsAnInteger(string $data, mixed $expected): void
+    {
+        // Given
+        static::bootKernel();
+
+        /** @var DecoderInterface $decoder */
+        $decoder = static::getContainer()->get(DecoderInterface::class);
+        $binary = hex2bin($data);
+        if (! is_string($binary)) {
+            throw new RuntimeException('Invalid test case');
+        }
+
+        // When
+        $result = $decoder->decode($binary, 'cbor');
+
+        // Then
+        static::assertSame($expected, $result);
+    }
+
     public static function getEncodingInputs(): iterable
     {
         // Integers (positive) - encoding takes PHP int as input
