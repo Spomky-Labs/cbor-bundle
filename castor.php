@@ -12,6 +12,21 @@ use function Castor\run;
 guard_min_version('v0.23.0');
 
 /**
+ * Tells whether a package satisfies the license policy.
+ *
+ * A package passes when every license it declares is on the allow list. One
+ * that declares no license at all never passes: an undeclared license is not
+ * an allowed one.
+ *
+ * @param array<string> $packageLicenses
+ * @param array<string> $allowedLicenses
+ */
+function isLicenseAllowed(array $packageLicenses, array $allowedLicenses): bool
+{
+    return $packageLicenses !== [] && array_diff($packageLicenses, $allowedLicenses) === [];
+}
+
+/**
  * @param array<string> $allowedLicenses
  */
 #[AsTask(description: 'Check licenses.')]
@@ -32,18 +47,20 @@ function checkLicenses(
         exit(1);
     }
     $licenses = json_decode((string) $result->getOutput(), true);
+    $dependencies = $licenses['dependencies'] ?? [];
+    if ($dependencies === []) {
+        io()->error(
+            'No dependency reported by "composer licenses". Run "composer install" first, otherwise this check passes without checking anything.'
+        );
+        exit(1);
+    }
     $disallowed = array_filter(
-        $licenses['dependencies'],
+        $dependencies,
         static fn (array $info, $name) => ! in_array($name, $allowedExceptions, true)
-            && count(array_diff($info['license'], $allowedLicenses)) === 1,
+            && ! isLicenseAllowed($info['license'], $allowedLicenses),
         \ARRAY_FILTER_USE_BOTH
     );
-    $allowed = array_filter(
-        $licenses['dependencies'],
-        static fn (array $info, $name) => in_array($name, $allowedExceptions, true)
-            || count(array_diff($info['license'], $allowedLicenses)) === 0,
-        \ARRAY_FILTER_USE_BOTH
-    );
+    $allowed = array_diff_key($dependencies, $disallowed);
     if (count($disallowed) > 0) {
         io()
             ->table(
@@ -91,21 +108,33 @@ function php(#[AsRawTokens] array $args = []): void
     run(['php', ...$args]);
 }
 
-function phpqa(array $command, array $dockerOptions = []): void
+/**
+ * Runs a command in the QA image, or directly when Docker is unavailable or when the current process already is a
+ * container, as it is on the CI.
+ *
+ * The environment is applied to both paths. Passing it as Docker options only would drop it silently on the CI,
+ * where nothing goes through Docker.
+ *
+ * @param array<string>         $command
+ * @param array<string, string> $environment
+ */
+function phpqa(array $command, array $environment = []): void
 {
     $inContainer = file_exists('/.dockerenv');
     $hasDocker = trim(shell_exec('command -v docker') ?? '') !== '';
     $phpVersion = getenv('PHP_VERSION') ?: \PHP_MAJOR_VERSION . '.' . \PHP_MINOR_VERSION;
 
     if (! $hasDocker || $inContainer) {
-        run($command);
+        run($command, context: context()->withEnvironment($environment));
         return;
     }
+
+    $isTty = stream_isatty(\STDIN) && stream_isatty(\STDOUT);
 
     $defaultDockerOptions = [
         '--rm',
         '--init',
-        '-it',
+        ...($isTty ? ['-it'] : []),
         '--user', sprintf('%s:%s', getmyuid(), getmygid()),
         '--pull', 'always',
         '-v', getcwd() . ':/project',
@@ -116,10 +145,16 @@ function phpqa(array $command, array $dockerOptions = []): void
         '-e', 'PHP_INI_ENTRY=sys_temp_dir=/project/tmp-phpqa',
     ];
 
+    $environmentOptions = [];
+    foreach ($environment as $name => $value) {
+        $environmentOptions[] = '-e';
+        $environmentOptions[] = sprintf('%s=%s', $name, $value);
+    }
+
     run([
         'docker', 'run',
         ...$defaultDockerOptions,
-        ...$dockerOptions,
+        ...$environmentOptions,
         sprintf('ghcr.io/spomky-labs/phpqa:%s', $phpVersion),
         ...$command,
     ]);
@@ -143,7 +178,9 @@ function phpunit(): void
             '--log-junit=.ci-tools/coverage/junit.xml',
             '--configuration', '.ci-tools/phpunit.xml.dist',
         ],
-        ['-e', 'XDEBUG_MODE=coverage']
+        [
+            'XDEBUG_MODE' => 'coverage',
+        ]
     );
 }
 
@@ -221,7 +258,10 @@ function infect($minMsi = 0, $minCoveredMsi = 0): void
         '-s',
         '--filter=src/',
         '--configuration=.ci-tools/infection.json.dist',
-    ], ['-e', 'XDEBUG_MODE=coverage']);
+    ], [
+        'XDEBUG_MODE' => 'coverage',
+        'COMPOSER_PROCESS_TIMEOUT' => '0',
+    ]);
 }
 
 #[AsTask(description: 'Run JS tests')]

@@ -11,17 +11,44 @@ Few rules to ease code reviews and merges:
 - You MUST write (or update) unit tests when bugs are fixed or features are added.
 - You SHOULD write documentation.
 
-To contribute use [Pull Requests](https://help.github.com/articles/using-pull-requests), please, write commit messages that make sense, and rebase your branch before submitting your PR.
+We use [Git-Flow](http://jeffkreeftmeijer.com/2010/why-arent-you-using-git-flow/) to automate our git branching
+workflow.
 
-May be asked to squash your commits too. This is used to "clean" your Pull Request before merging it, avoiding commits such as fix tests, fix 2, fix 3, etc.
+To contribute use [Pull Requests](https://help.github.com/articles/using-pull-requests), please, write commit messages
+that make sense, and rebase your branch before submitting your PR.
+
+May be asked to squash your commits too. This is used to "clean" your Pull Request before merging it, avoiding commits
+such as fix tests, fix 2, fix 3, etc.
 
 Run test suite
 ------------
 
-* install composer: `curl -s http://getcomposer.org/installer | php`
-* install dependencies: `php composer.phar install`
-* run tests: `vendor/bin/phpunit`
-* check and fix coding standards:
-    * `vendor/bin/phpstan analyse`
-    * `vendor/bin/rector process`
-    * `vendor/bin/ecs check --fix`
+The QA tools (PHPUnit, PHPStan, ECS, Rector, Deptrac, Infection...) are not dependencies of the project: they come with
+the [`ghcr.io/spomky-labs/phpqa`](https://github.com/Spomky-Labs/phpqa) Docker image, and
+[Castor](https://castor.jolicode.com/) runs them in it. Their configuration is in `.ci-tools/`.
+
+* install Composer by following the [official installation instructions](https://getcomposer.org/download/), which
+  verify the installer signature before running it. Never pipe the installer straight into `php`.
+* install dependencies: `composer install`
+* run tests: `castor phpunit`
+
+`PHP_VERSION=8.3 castor phpunit` runs the tests with another version of PHP.
+
+Run the full CI suite locally
+------------
+
+The quality checks that gate a Pull Request all run through [Castor](https://castor.jolicode.com/), inside the same
+`ghcr.io/spomky-labs/phpqa` image the CI uses, so the tool versions match:
+
+```sh
+castor ecs              # coding standards (castor ecs-fix to apply)
+castor rector           # automated refactoring, dry-run (castor rector-fix to apply)
+castor phpstan          # static analysis
+castor deptrac          # architecture layers
+castor lint             # syntax check
+castor check-licenses   # licenses of the dependencies
+castor phpunit          # tests, with coverage
+castor infect           # mutation testing, after castor phpunit
+```
+
+`castor prepare-pr` fixes the coding style, applies the Rector rules and runs the static analysis.
