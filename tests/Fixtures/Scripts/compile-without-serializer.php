@@ -28,10 +28,10 @@ $extension = $bundle->getContainerExtension();
 $container->registerExtension($extension);
 $container->loadFromExtension($extension->getAlias(), []);
 $bundle->build($container);
-$container->compile();
+$container->compile(true);
 
 echo json_encode([
     'serializer' => interface_exists(EncoderInterface::class),
     'encoder' => $container->has('cbor.encoder'),
     'decoder' => $container->get(CBORDecoder::class)::class,
-], JSON_THROW_ON_ERROR);
+], \JSON_THROW_ON_ERROR);

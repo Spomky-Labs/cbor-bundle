@@ -117,9 +117,16 @@ final class SerializerTest extends KernelTestCase
         yield 'text "0"' => ['6130', '0'];
         yield 'text "42"' => ['623432', '42'];
         yield 'text "-5"' => ['622d35', '-5'];
-        yield 'map of a text "0" and an integer 42' => ['a264726f6c656130626964182a', ['role' => '0', 'id' => 42]];
+        yield 'map of a text "0" and an integer 42' => [
+            'a264726f6c656130626964182a', [
+                'role' => '0',
+                'id' => 42,
+            ]];
         yield 'list of a text "7" and an integer 7' => ['82613707', ['7', 7]];
-        yield 'list in a map' => ['a1616c8261310a', ['l' => ['1', 10]]];
+        yield 'list in a map' => [
+            'a1616c8261310a', [
+                'l' => ['1', 10],
+            ]];
         yield 'unsigned bignum that fits' => ['c24101', 1];
         yield 'negative bignum that fits' => ['c34100', -1];
         yield 'unsigned integer beyond PHP_INT_MAX' => ['1bffffffffffffffff', '18446744073709551615'];

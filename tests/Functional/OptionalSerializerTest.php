@@ -8,6 +8,8 @@ use function dirname;
 use function escapeshellarg;
 use function exec;
 use function implode;
+use const JSON_THROW_ON_ERROR;
+use const PHP_BINARY;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SpomkyLabs\CborBundle\CBORDecoder;
